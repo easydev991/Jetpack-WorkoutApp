@@ -42,6 +42,7 @@ clean:
 # Тестирование
 ## test: Запуск unit-тестов (JVM, без устройства)
 test:
+	@$(MAKE) scripts-test
 	@if [ -f scripts/test_report.py ]; then chmod +x scripts/test_report.py; fi
 	@./gradlew test --console=plain; BUILD_STATUS=$$?; \
 	if [ $$BUILD_STATUS -ne 0 ]; then \
@@ -107,6 +108,10 @@ test-all:
 	@echo "Все тесты выполнены"
 	@echo "Unit: app/build/test-results/"
 	@echo "Интеграционные: app/build/reports/androidTests/connected/debug/index.html"
+
+## scripts-test: Запуск unit-тестов Python-скриптов
+scripts-test:
+	python3 -m unittest discover -s scripts -p "*_test.py"
 
 # Анализ кода
 ## lint: Запуск ktlint, detekt и markdownlint (проверка)
@@ -183,6 +188,7 @@ setup:
 	@$(MAKE) setup_fastlane
 	@$(MAKE) _check_markdownlint
 	@$(MAKE) setup_ssh
+	@$(MAKE) _setup_git_hooks
 
 ## _setup_git_hooks: Настроить Git hooks для автоматического обновления версий
 _setup_git_hooks:
@@ -415,7 +421,7 @@ update_readme:
 ## update_readme_versions: Обновить только версии в README.md (Kotlin, Android SDK, Gradle, AGP)
 update_readme_versions:
 	@printf "$(YELLOW)Обновляю версии в README.md...$(RESET)\n"
-	./gradlew updateReadmeVersions --no-configuration-cache --quiet
+	@bash "$$(git rev-parse --show-toplevel)/scripts/update_readme_versions.sh" "$$(git rev-parse --show-toplevel)"
 	@printf "$(GREEN)Версии обновлены успешно$(RESET)\n"
 
 ## _build_screenshots_apk: Подготовить APK для скриншотов (удаление старых и сборка новых)
@@ -515,4 +521,4 @@ release:
 ## all: Полная проверка (сборка + тесты + линтер) и установка APK на устройство
 all: check install
 
-.PHONY: build clean test lint format check install all android-test memory-check test-all android-test-report screenshots update_readme update_readme_versions _build_screenshots_apk _cleanup_screenshots_apk _ensure_fastlane _set_emulator_location_moscow emulator-fast emulator-slow _emulator_animations setup setup_fastlane update_fastlane fastlane help release apk _check_rbenv _check_ruby _check_ruby_version_file _check_bundler _check_gemfile _install_gemfile_deps _check_markdownlint _load_secrets setup_ssh
+.PHONY: build clean test scripts-test lint format check install all android-test memory-check test-all android-test-report screenshots update_readme update_readme_versions _build_screenshots_apk _cleanup_screenshots_apk _ensure_fastlane _set_emulator_location_moscow emulator-fast emulator-slow _emulator_animations setup setup_fastlane update_fastlane fastlane help release apk _check_rbenv _check_ruby _check_ruby_version_file _check_bundler _check_gemfile _install_gemfile_deps _check_markdownlint _load_secrets setup_ssh

@@ -18,11 +18,11 @@ if ! git diff --cached --quiet -- app/schemas; then
     fi
 fi
 
-echo "Updating versions in README.md..."
-if ./gradlew updateReadmeVersions --no-configuration-cache --quiet; then
-    echo "✓ Versions updated successfully"
+# Обновление бейджей версий README — без gradle (старт daemon из GUI-клиентов
+# занимает десятки секунд). Логика дублирует задачу updateReadmeVersions
+# (build.gradle.kts) — менять обе синхронно; тесты — scripts/update_readme_versions_test.py
+if bash "$(git rev-parse --show-toplevel)/scripts/update_readme_versions.sh" "$(git rev-parse --show-toplevel)"; then
     git add README.md
 else
-    echo "✗ Failed to update versions"
     exit 1
 fi
